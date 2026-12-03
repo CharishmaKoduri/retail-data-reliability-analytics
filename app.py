@@ -1,7 +1,7 @@
 from pathlib import Path
 import pandas as pd
 import streamlit as st
-import altair as alt
+import matplotlib.pyplot as plt
 
 BASE = Path(__file__).parent
 DATA = BASE / "data"
@@ -58,7 +58,27 @@ stage_data = pd.DataFrame({
     "Records": [source_rows, accepted_rows, dedup_output_rows, quarantined_rows],
 })
 stage_data = stage_data.dropna()
-quality_chart = alt.Chart(selected).mark_bar().encode(
+chart_data = selected.copy()
+chart_data["Records"] = pd.to_numeric(
+    chart_data["Records"], errors="coerce"
+)
+
+if (chart_data["Records"] < 0).any():
+    st.error("Neigative values found in record counts. Please check the source data.")
+else:
+    fig, ax = plt.subplots(figsize=(12, 5))
+
+    ax.bar(chart_data["Check"], chart_data["Records"])
+
+    ax.set_ylim(bottom=0)
+    ax.set_ylabel("Number of Records")
+    ax.set_title("Data Quality Issues")
+
+    plt.xticks(rotation=45, ha="right")
+    plt.tight_layout()
+
+    st.pyplot(fig)
+    plt.close(fig)
     x=alt.X("Check:N", sort="-y", axis=alt.Axis(labelAngle=-45)),
     y=alt.Y(
         "Records:Q",
