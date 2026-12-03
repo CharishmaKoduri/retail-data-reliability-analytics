@@ -1,6 +1,7 @@
 from pathlib import Path
 import pandas as pd
 import streamlit as st
+import altair as alt
 
 BASE = Path(__file__).parent
 DATA = BASE / "data"
@@ -57,7 +58,20 @@ stage_data = pd.DataFrame({
     "Records": [source_rows, accepted_rows, dedup_output_rows, quarantined_rows],
 })
 stage_data = stage_data.dropna()
-st.bar_chart(stage_data.set_index("Stage"), y="Records", use_container_width=True)
+quality_chart = alt.Chart(selected).mark_bar().encode(
+    x=alt.X("Check:N", sort="-y", axis=alt.Axis(labelAngle=-45)),
+    y=alt.Y(
+        "Records:Q",
+        scale=alt.Scale(domainMin=0),
+        axis=alt.Axis(format=",")
+    ),
+    tooltip=["Check", alt.Tooltip("Records:Q", format=",")]
+).properties(
+    height=400,
+    title="Data Quality Issues"
+)
+
+st.altair_chart(quality_chart, use_container_width=True)
 st.caption(
     "Accepted-after-cleaning and deduplicated-output are different stages. "
     "Duplicate candidates are retained separately for review rather than automatically labelled erroneous."
