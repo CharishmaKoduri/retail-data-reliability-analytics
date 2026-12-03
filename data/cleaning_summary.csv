@@ -1,0 +1,6 @@
+metric,count
+source_rows,541909
+accepted_rows,541907
+quarantined_rows,2
+negative_quantity_rows_preserved,10624
+missing_customer_ids_preserved,135080
